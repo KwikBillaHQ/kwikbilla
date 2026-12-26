@@ -1,0 +1,144 @@
+﻿using KwikBilla.Application.Abstractions;
+using KwikBilla.Application.Common.Models.Paystack;
+using KwikBilla.Application.Common.Response;
+using KwikBilla.Application.Settings;
+using KwikBilla.Domain.Common;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+
+namespace KwikBilla.Infrastructure.Integrations.Paystack
+{
+    internal class PaystackClient(IMemoryCache cache, 
+        IOptions<AppSettings> options, 
+        HttpClient http,
+        ILogger<PaystackClient> logger) : IPaystackClient
+    {
+        private readonly PaystackSetting _settings = options.Value.Paystack;
+        private readonly IMemoryCache _cache = cache;
+        private readonly HttpClient _http = http;
+        private readonly ILogger<PaystackClient> _logger = logger;
+        private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+
+        /// <summary>
+        /// Get list of banks
+        /// </summary>
+        /// <param name="cancellationToken"></param>
+        /// <returns></returns>
+        /// <exception cref="ExternalServiceException"></exception>
+        public async Task<ApiResponse<List<PaystackBank>>> GetBanksAsync(CancellationToken cancellationToken)
+        {
+            if (_cache.TryGetValue("paystack:banks", out List<PaystackBank>? banks))
+                return ApiResponse.Ok(banks!);
+
+            using var request = new HttpRequestMessage(HttpMethod.Get,$"{_settings.BaseUrl}/bank?country=nigeria&currency=NGN");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _settings.PrivateKey);
+
+            using var response = await _http.SendAsync(request, cancellationToken);
+            var content = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            var data = response.IsSuccessStatusCode
+                ? JsonSerializer.Deserialize<PaystackBanksResponse>(content, JsonOptions)
+                : null;
+
+            if (data is not { Status: true })
+            {
+                _logger.LogError("Paystack bank list failed. Status: {Status}, Response: {Content}",
+                    response.StatusCode, content);
+
+                throw new ExternalServiceException("Could not load banks");
+            }
+
+            banks = data.Data?.Where(b => b.IsActive && !b.IsDeleted)
+                .OrderBy(b => b.Name).ToList() ?? [];
+
+            if (banks.Count > 0)
+                _cache.Set("paystack:banks", banks, TimeSpan.FromHours(12));
+
+            return ApiResponse.Ok(banks);
+        }
+
+        /// <summary>
+        /// Resolves account details
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="token"></param>
+        /// <returns></returns>
+        /// <exception cref="ExternalServiceException"></exception>
+        public async Task<ApiResponse<PaystackAccountData>> ResolveAccountAsync(PaystackAccountQuery request, 
+            CancellationToken token)
+        {
+            var url = $"{_settings.BaseUrl}/bank/resolve" + 
+                $"?account_number={Uri.EscapeDataString(request.AccountNumber)}" + 
+                $"&bank_code={Uri.EscapeDataString(request.BankCode)}";
+
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Get, url);
+            httpRequest.Headers.Authorization =
+                new AuthenticationHeaderValue("Bearer", _settings.PrivateKey);
+
+            using var response = await _http.SendAsync(httpRequest, token);
+            var content = await response.Content.ReadAsStringAsync(token);
+
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError("Account resolution failed. Status: {Status}, Response: {Content}", 
+                    response.StatusCode, content);
+
+                throw new ExternalServiceException("Could not verify that account");
+            }
+
+            var data = JsonSerializer.Deserialize<PaystackAccountResponse>(content, JsonOptions);
+            if (data is not { Status: true, Data: not null })
+                throw new ExternalServiceException("Could not verify that account");
+
+            return ApiResponse.Ok(new PaystackAccountData(
+                data.Data.AccountNumber, 
+                data.Data.AccountName, 
+                request.BankCode));
+        }
+
+        /// <summary>
+        /// Initializes new payment.
+        /// </summary>
+        /// <param name="request"></param>
+        /// <param name="token"></param>
+        /// <returns></returns>
+        /// <exception cref="ExternalServiceException"></exception>
+        public async Task<ApiResponse<PaystackChargeResult>> ChargeAsync(PaystackChargeRequest request, 
+            CancellationToken token)
+        {
+            using var httpRequest = new HttpRequestMessage(HttpMethod.Post, 
+                $"{_settings.BaseUrl}/transaction/initialize");
+
+            httpRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _settings.PrivateKey);
+            httpRequest.Content = JsonContent.Create(new PaystackInitRequest
+            {
+                Email = request.Email,
+                Amount = (long)(request.Amount * 100),
+                Reference = request.Reference,
+                Callback_url = _settings.CallbackUrl,
+                Subaccount = request.SubAccountCode
+            }, options: JsonOptions);
+
+            using var response = await _http.SendAsync(httpRequest, token);
+            var content = await response.Content.ReadAsStringAsync(token);
+
+            var data = response.IsSuccessStatusCode
+                ? JsonSerializer.Deserialize<PaystackChargeResult>(content, JsonOptions)
+                : null;
+
+            if (data is not { Status: true })
+            {
+                _logger.LogError("Payment initialization failed. Reference: {Reference}, Status: {Status}, Response: {Content}",
+                    request.Reference, response.StatusCode, content);
+
+                throw new ExternalServiceException("Payment initialization failed.");
+            }
+
+            return ApiResponse.Ok(data);
+        }
+    }
+}

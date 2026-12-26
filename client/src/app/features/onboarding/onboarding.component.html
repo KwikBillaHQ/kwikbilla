@@ -1,0 +1,48 @@
+<main>
+  <div class="brand"><img src="logo.png" alt="">KwikBilla</div>
+
+  @if (done()) {
+    <h1>You’re all set</h1>
+    <p>Return to WhatsApp to continue.</p>
+  } @else {
+    <h1>Set up your business</h1>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <label>First name<input formControlName="firstName" autocomplete="given-name"></label>
+      <label>Last name<input formControlName="lastName" autocomplete="family-name"></label>
+      <label>Business name<input formControlName="businessName"></label>
+      <label>Email Address<input formControlName="email"></label>
+
+      <label>Bank
+        <select formControlName="bankCode" (change)="resolve()">
+          <option value="">Choose your bank</option>
+          @for (bank of banks(); track $index) {
+            <option [value]="bank.code">{{ bank.name }}</option>
+          }
+        </select>
+      </label>
+
+      <label>Account number
+        <input formControlName="accountNumber" inputmode="numeric" maxlength="10" (input)="resolve()">
+      </label>
+
+      @if (accountName()) {
+        <p class="name">Account name: <strong>{{ accountName() }}</strong></p>
+      }
+
+      <label class="agree">
+        <input type="checkbox" formControlName="agreed">
+        <span>I agree to the <a href="/terms" target="_blank">terms</a> and
+          <a href="/privacy" target="_blank">privacy notice</a></span>
+      </label>
+
+      @if (error()) {
+        <p class="error" role="alert">{{ error() }}</p>
+      }
+
+      <button class="btn" [disabled]="form.invalid || !accountName() || busy()">
+        {{ busy() ? 'Setting up…' : 'Finish setup' }}
+      </button>
+    </form>
+  }
+</main>

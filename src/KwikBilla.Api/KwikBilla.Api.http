@@ -1,0 +1,6 @@
+@KwikBilla.Api_HostAddress = http://localhost:5042
+
+GET {{KwikBilla.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

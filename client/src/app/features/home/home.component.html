@@ -1,0 +1,30 @@
+<main>
+  <section class="wrap hero">
+    <div class="intro">
+      <h1>Send invoices and get paid, right in WhatsApp</h1>
+      <p>Create an invoice in a chat, share a payment link and see when your customer pays.</p>
+      <a class="btn" [attr.href]="config.whatsAppUrl()">Start on WhatsApp</a>
+    </div>
+    <div class="chat">
+      <div class="bubble me">Invoice Ada for a birthday cake, ₦25,000</div>
+      <div class="bubble">Invoice ready. I’ve prepared Ada’s payment link.</div>
+      <div class="bubble paid">
+        <small>Ada paid</small>
+        <strong>₦25,000</strong>
+        <small>Birthday cake</small>
+      </div>
+    </div>
+  </section>
+
+  <app-how-it-works />
+
+  <section class="band">
+    <div class="wrap row">
+      <div>
+        <h2>Take orders with your own code</h2>
+        <p>Share it on your status, flyers or bio. Customers send it to start an order with you.</p>
+      </div>
+      <div class="code">KB-7F3K9Q</div>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,13 @@
+main { max-width: 390px; margin: 0 auto; padding: 24px; }
+form, label { display: flex; flex-direction: column; gap: 6px; }
+form { gap: 14px; }
+label { font-size: 14px; font-weight: 600; }
+input, select { height: 44px; padding: 0 12px; border: 1px solid #7A918E;
+  border-radius: 10px; font: inherit; background: #fff; }
+.agree { flex-direction: row; align-items: center; font-weight: 400; }
+.agree input { width: 20px; height: 20px; }
+.agree a { text-decoration: underline; }
+.name { margin: 0; padding: 12px; border-radius: 10px; background: #E8F1EF; }
+.error { margin: 0; color: #B42318; }
+.btn { justify-content: center; border: 0; font: 600 16px Figtree, sans-serif; }
+.btn:disabled { opacity: .5; }

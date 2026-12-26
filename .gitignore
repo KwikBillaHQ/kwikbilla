@@ -1,0 +1,6 @@
+.vs/
+.vscode/
+obj/
+bin/
+appsettings.Development.json
+/.github/copilot-instructions.md
