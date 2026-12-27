@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace KwikBilla.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(KwikBillaDbContext))]
-    [Migration("20261226203354_AddedEmailVerifications_And_Modified_OnboardingSessions")]
-    partial class AddedEmailVerifications_And_Modified_OnboardingSessions
+    [Migration("20261227001055_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -304,6 +304,39 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                     b.ToTable("Merchants", "kwikbilla_v1");
                 });
 
+            modelBuilder.Entity("KwikBilla.Domain.Entities.MerchantSecurity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("FailedAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("MerchantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PinHash")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MerchantId")
+                        .IsUnique();
+
+                    b.ToTable("MerchantSecurities", "kwikbilla_v1");
+                });
+
             modelBuilder.Entity("KwikBilla.Domain.Entities.MerchantSettings", b =>
                 {
                     b.Property<Guid>("Id")
@@ -406,7 +439,6 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)");
 
                     b.Property<string>("BankName")
-                        .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
@@ -751,6 +783,15 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                         .WithOne()
                         .HasForeignKey("KwikBilla.Domain.Entities.Merchant", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("KwikBilla.Domain.Entities.MerchantSecurity", b =>
+                {
+                    b.HasOne("KwikBilla.Domain.Entities.Merchant", null)
+                        .WithOne()
+                        .HasForeignKey("KwikBilla.Domain.Entities.MerchantSecurity", "MerchantId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

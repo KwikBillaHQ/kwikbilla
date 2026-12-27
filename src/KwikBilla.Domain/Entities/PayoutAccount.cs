@@ -11,6 +11,8 @@ namespace KwikBilla.Domain.Entities
         public string AccountName { get; set; } = default!;
         public string? SubaccountCode { get; set; } 
         public DateTime? SubaccountCreatedAt { get; set; }
+        public int SubaccountAttempts { get; private set; }
+        public DateTime? NextSubaccountAttemptAt { get; private set; }
         public bool CanReceivePayments => SubaccountCode is not null;
 
         private PayoutAccount() { }
@@ -32,10 +34,21 @@ namespace KwikBilla.Domain.Entities
             };
         }
 
-        public void UpdateSubAccount(string subAccountCode)
+        public void SetSubAccount(string subAccountCode)
         {
             SubaccountCode = subAccountCode;
             SubaccountCreatedAt = DateTime.UtcNow;
+        }
+
+        public void SetBankName(string bank)
+        {
+            BankName = bank;
+        }
+
+        public void RecordSubaccountFailure()
+        {
+            SubaccountAttempts++;
+            NextSubaccountAttemptAt = DateTime.UtcNow.AddMinutes(2 * SubaccountAttempts);
         }
     }
 }

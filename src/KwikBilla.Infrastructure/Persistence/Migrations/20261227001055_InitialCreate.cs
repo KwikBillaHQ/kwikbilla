@@ -318,6 +318,33 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "EmailVerifications",
+                schema: "kwikbilla_v1",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    ConversationId = table.Column<Guid>(type: "uuid", nullable: false),
+                    Email = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    CodeHash = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    ExpiresAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    Attempts = table.Column<int>(type: "integer", nullable: false),
+                    VerifiedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_EmailVerifications", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_EmailVerifications_Conversations_ConversationId",
+                        column: x => x.ConversationId,
+                        principalSchema: "kwikbilla_v1",
+                        principalTable: "Conversations",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "OnboardingSessions",
                 schema: "kwikbilla_v1",
                 columns: table => new
@@ -326,6 +353,13 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                     ConversationId = table.Column<Guid>(type: "uuid", nullable: false),
                     CurrentStep = table.Column<string>(type: "character varying(30)", maxLength: 30, nullable: false),
                     CompletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    FirstName = table.Column<string>(type: "text", nullable: true),
+                    LastName = table.Column<string>(type: "text", nullable: true),
+                    BusinessName = table.Column<string>(type: "text", nullable: true),
+                    Email = table.Column<string>(type: "text", nullable: true),
+                    BankCode = table.Column<string>(type: "text", nullable: true),
+                    AccountNumber = table.Column<string>(type: "text", nullable: true),
+                    AccountName = table.Column<string>(type: "text", nullable: true),
                     CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
                     UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
                 },
@@ -367,6 +401,31 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "MerchantSecurities",
+                schema: "kwikbilla_v1",
+                columns: table => new
+                {
+                    Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    MerchantId = table.Column<Guid>(type: "uuid", nullable: false),
+                    PinHash = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                    FailedAttempts = table.Column<int>(type: "integer", nullable: false),
+                    LockedUntil = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_MerchantSecurities", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_MerchantSecurities_Merchants_MerchantId",
+                        column: x => x.MerchantId,
+                        principalSchema: "kwikbilla_v1",
+                        principalTable: "Merchants",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "MerchantSettings",
                 schema: "kwikbilla_v1",
                 columns: table => new
@@ -397,7 +456,7 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
                     MerchantId = table.Column<Guid>(type: "uuid", nullable: false),
-                    BankName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: false),
+                    BankName = table.Column<string>(type: "character varying(100)", maxLength: 100, nullable: true),
                     BankCode = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     AccountNumber = table.Column<string>(type: "character varying(20)", maxLength: 20, nullable: false),
                     AccountName = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
@@ -502,6 +561,13 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                 columns: new[] { "SentAt", "NextAttemptAt" });
 
             migrationBuilder.CreateIndex(
+                name: "IX_EmailVerifications_ConversationId",
+                schema: "kwikbilla_v1",
+                table: "EmailVerifications",
+                column: "ConversationId",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_InboxMessages_CreatedAt",
                 schema: "kwikbilla_v1",
                 table: "InboxMessages",
@@ -527,6 +593,13 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                 schema: "kwikbilla_v1",
                 table: "Merchants",
                 column: "WhatsAppNumber",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MerchantSecurities_MerchantId",
+                schema: "kwikbilla_v1",
+                table: "MerchantSecurities",
+                column: "MerchantId",
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -609,7 +682,15 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                 schema: "kwikbilla_v1");
 
             migrationBuilder.DropTable(
+                name: "EmailVerifications",
+                schema: "kwikbilla_v1");
+
+            migrationBuilder.DropTable(
                 name: "InboxMessages",
+                schema: "kwikbilla_v1");
+
+            migrationBuilder.DropTable(
+                name: "MerchantSecurities",
                 schema: "kwikbilla_v1");
 
             migrationBuilder.DropTable(

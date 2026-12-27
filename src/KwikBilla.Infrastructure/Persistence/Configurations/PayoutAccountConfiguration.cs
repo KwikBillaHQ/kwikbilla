@@ -17,6 +17,8 @@ namespace KwikBilla.Infrastructure.Persistence.Configurations
             builder.Property(x => x.SubaccountCode).HasMaxLength(100);
 
             builder.HasIndex(x => x.SubaccountCode).IsUnique();
+            builder.HasIndex(x => x.NextSubaccountAttemptAt)
+                .HasFilter("\"SubaccountCode\" IS NULL AND \"SubaccountAttempts\" < 5");
         }
     }
 }

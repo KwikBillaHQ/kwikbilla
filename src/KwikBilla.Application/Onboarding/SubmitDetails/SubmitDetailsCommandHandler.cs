@@ -43,7 +43,11 @@ namespace KwikBilla.Application.Onboarding.SubmitDetails
             if (!account.Success)
                 throw new DomainException("Could not verify that account");
 
-            verification ??= EmailVerification.For(session.ConversationId);
+            if(verification is null)
+            {
+                verification = EmailVerification.For(session.ConversationId);
+                db.EmailVerifications.Add(verification);
+            }
 
             var code = crypto.Generate(true);
             verification.Update(command.Email, crypto.Hash(code), EXPIRATION_MINUTES);

@@ -140,5 +140,40 @@ namespace KwikBilla.Infrastructure.Integrations.Paystack
 
             return ApiResponse.Ok(data);
         }
+
+        /// <summary>
+        /// Creates sub-accounts
+        /// </summary>
+        /// <param name="businessName"></param>
+        /// <param name="bankCode"></param>
+        /// <param name="accountNumber"></param>
+        /// <param name="percentageCharge"></param>
+        /// <param name="ct"></param>
+        /// <returns></returns>
+        /// <exception cref="ExternalServiceException"></exception>
+        public async Task<ApiResponse<PaystackSubaccountData>> CreateSubaccountAsync(string businessName, 
+            string bankCode, 
+            string accountNumber, 
+            CancellationToken ct)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"{_settings.BaseUrl}/subaccount");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _settings.PrivateKey);
+            request.Content = JsonContent.Create(new PaystackSubaccountRequest(
+                businessName, 
+                bankCode, 
+                accountNumber, 
+                _settings.PercentageCharge));
+
+            using var response = await _http.SendAsync(request, ct);
+            var content = await response.Content.ReadAsStringAsync(ct);
+            if (!response.IsSuccessStatusCode)
+                throw new ExternalServiceException($"Subaccount failed: {content}");
+
+            var result = JsonSerializer.Deserialize<PaystackSubaccountResponse>(content);
+            if (result is not { Status: true, Data: not null })
+                throw new ExternalServiceException($"Subaccount failed: {result?.Message}");
+
+            return ApiResponse.Ok(result.Data);
+        }
     }
 }
