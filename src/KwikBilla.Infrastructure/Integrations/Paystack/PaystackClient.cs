@@ -110,6 +110,9 @@ namespace KwikBilla.Infrastructure.Integrations.Paystack
         public async Task<ApiResponse<PaystackChargeResult>> ChargeAsync(PaystackChargeRequest request, 
             CancellationToken token)
         {
+            if (string.IsNullOrWhiteSpace(request.SubAccountCode))
+                throw new ConflictException("This merchant can't receive payments yet");
+
             using var httpRequest = new HttpRequestMessage(HttpMethod.Post, 
                 $"{_settings.BaseUrl}/transaction/initialize");
 
@@ -117,7 +120,7 @@ namespace KwikBilla.Infrastructure.Integrations.Paystack
             httpRequest.Content = JsonContent.Create(new PaystackInitRequest
             {
                 Email = request.Email,
-                Amount = (long)(request.Amount * 100),
+                Amount = (long)Math.Round(request.Amount * 100),
                 Reference = request.Reference,
                 Callback_url = _settings.CallbackUrl,
                 Subaccount = request.SubAccountCode
