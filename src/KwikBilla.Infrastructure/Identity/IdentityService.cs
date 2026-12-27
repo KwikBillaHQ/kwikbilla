@@ -84,7 +84,7 @@ namespace KwikBilla.Infrastructure.Identity
             Check(await userManager.AddToRoleAsync(user, SystemRole.Merchant.GetDescription()));
 
             string publicId;
-            do publicId = MerchantPublicId.New();
+            do publicId = PublicIdGenerator.Merchant();
             while (await db.Merchants.AnyAsync(m => m.PublicId == publicId, ct));
 
             var merchant = Merchant.Create(user.Id, phone, publicId);

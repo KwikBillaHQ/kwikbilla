@@ -9,6 +9,12 @@ export const routes: Routes = [
       import('./features/onboarding/onboarding.component').then(m => m.OnboardingComponent),
   },
   { 
+    path: 'catalogue', 
+    title: 'My items', 
+    loadComponent: () =>
+    import('./features/catalogue/catalogue.component').then(m => m.CatalogueComponent) 
+  },
+  { 
     path: '', 
     component: LayoutComponent, 
     children: [

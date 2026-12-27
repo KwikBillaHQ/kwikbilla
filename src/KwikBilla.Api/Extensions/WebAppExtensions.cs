@@ -45,8 +45,9 @@ namespace KwikBilla.Api.Extensions
             api.MapPingV1()
                 .MapWhatsAppWebhookV1()
                 .MapConfigV1()
-                .MapPayoutEndpointV1()
-                .MapOnboardingEndpointV1();
+                .MapPayoutV1()
+                .MapCatalogueV1()
+                .MapOnboardingV1();
 
             return api;
         }

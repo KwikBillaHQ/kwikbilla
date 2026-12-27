@@ -10,12 +10,12 @@ namespace KwikBilla.Api.Endpoints.V1
 {
     public static class PayoutEndpointsV1
     {
-        public static IEndpointRouteBuilder MapPayoutEndpointV1(this IEndpointRouteBuilder app)
+        public static IEndpointRouteBuilder MapPayoutV1(this IEndpointRouteBuilder app)
         {
             var group = app.MapGroup("/payouts")
                 .WithTags("Payouts")
-                .MapToApiVersion(1);
-                //.RequireAccessToken(AccessTokenType.Onboarding, AccessTokenType.PayoutUpdate);
+                .MapToApiVersion(1)
+                .RequireAccessToken(AccessTokenType.Onboarding, AccessTokenType.PayoutUpdate);
 
             group.MapGet("/banks", async ([FromServices] IHandler<GetBanksQuery, ApiResponse<List<BankDto>>> handler, 
                     CancellationToken ct) 

@@ -12,7 +12,7 @@ namespace KwikBilla.Api.Endpoints.V1
 {
     public static class OnboardingEndpointsV1
     {
-        public static IEndpointRouteBuilder MapOnboardingEndpointV1(this IEndpointRouteBuilder app)
+        public static IEndpointRouteBuilder MapOnboardingV1(this IEndpointRouteBuilder app)
         {
             var group = app.MapGroup("/onboarding")
                 .WithTags("Onboarding")

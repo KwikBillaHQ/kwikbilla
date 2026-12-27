@@ -1,0 +1,39 @@
+<main>
+  <h1>My items</h1>
+
+  <form [formGroup]="form" (ngSubmit)="save(photo)">
+    <label>Name<input formControlName="name"></label>
+    <label>Price (₦)<input type="number" formControlName="price" inputmode="decimal"></label>
+    <label>Description<textarea formControlName="description" rows="2"></textarea></label>
+    <label>Photo<input #photo type="file" accept="image/jpeg,image/png,image/webp" (change)="pick(photo)"></label>
+    @if (editingId()) {
+      <label class="check"><input type="checkbox" formControlName="isAvailable">Available to customers</label>
+    }
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    <button class="btn" [disabled]="form.invalid || busy()">
+      {{ busy() ? 'Saving…' : editingId() ? 'Save changes' : 'Add item' }}
+    </button>
+    @if (editingId()) { <button type="button" (click)="photo.value = ''; reset()">Cancel</button> }
+  </form>
+
+  @for (item of data()?.items; track item.id) {
+    <article>
+      @if (item.imageUrl) { <img [src]="item.imageUrl" [alt]="item.name"> }
+      <div>
+        <strong>{{ item.name }}</strong>
+        <div>₦{{ item.price | number:'1.0-2' }}</div>
+        <small>{{ item.publicId }}{{ item.isAvailable ? '' : ' · Hidden' }}</small>
+      </div>
+      <button type="button" (click)="edit(item)">Edit</button>
+    </article>
+  } @empty {
+    @if (data()) { <p>No items yet. Add your first one above.</p> }
+  }
+
+  @if (data(); as d) {
+    <nav>
+      @if (d.page > 1) { <button type="button" (click)="load(d.page - 1)">Previous</button> }
+      @if (d.hasNext) { <button type="button" (click)="load(d.page + 1)">Next</button> }
+    </nav>
+  }
+</main>

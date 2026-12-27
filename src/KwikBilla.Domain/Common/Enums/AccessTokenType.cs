@@ -5,6 +5,7 @@
         Onboarding = 1, 
         Order = 2, 
         Invoice = 3,
-        PayoutUpdate = 4
+        PayoutUpdate = 4,
+        Catalogue = 5
     }
 }

@@ -6,8 +6,8 @@ namespace KwikBilla.Domain.Common.Enums
     {
         [Description("CREATE_INVOICE")]
         CreateInvoice = 1,
-        [Description("ADD_ITEM")]
-        AddItem,
+        [Description("MANAGE_ITEMS")]
+        ManageItems = 2,
         [Description("MY_ITEMS")]
         MyItems
     }

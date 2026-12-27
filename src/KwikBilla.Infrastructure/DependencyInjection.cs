@@ -1,9 +1,12 @@
-﻿using KwikBilla.Application.Abstractions;
+﻿using Amazon.Runtime;
+using Amazon.S3;
+using KwikBilla.Application.Abstractions;
 using KwikBilla.Application.Settings;
 using KwikBilla.Domain.Common.Enums;
 using KwikBilla.Infrastructure.BackgroundJobs;
 using KwikBilla.Infrastructure.Identity;
 using KwikBilla.Infrastructure.Integrations.Paystack;
+using KwikBilla.Infrastructure.Integrations.Uploads;
 using KwikBilla.Infrastructure.Integrations.WhatsApp;
 using KwikBilla.Infrastructure.Notifications.Email;
 using KwikBilla.Infrastructure.Notifications.Email.Interfaces;
@@ -13,6 +16,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -27,7 +31,8 @@ namespace KwikBilla.Infrastructure
                 .AddOptions(configuration)
                 .AddIdentity()
                 .AddServices()
-                .AddMemoryCache();
+                .AddMemoryCache()
+                .AddAmazonS3();
 
         static IServiceCollection AddContext(this IServiceCollection services, IConfiguration configuration)
         {
@@ -98,6 +103,14 @@ namespace KwikBilla.Infrastructure
                         !string.IsNullOrWhiteSpace(s.Resend.SupportEmail) && 
                         !string.IsNullOrWhiteSpace(s.Resend.PlatformName),
                      "Resend settings are missing.")
+                .Validate(s => s.R2 is not null &&
+                        !string.IsNullOrWhiteSpace(s.R2.SecretKey) &&
+                        !string.IsNullOrWhiteSpace(s.R2.AccessKey) &&
+                        !string.IsNullOrWhiteSpace(s.R2.Bucket) &&
+                        !string.IsNullOrWhiteSpace(s.R2.AccountId) &&
+                        !string.IsNullOrWhiteSpace(s.R2.PublicBaseUrl) && 
+                        s.R2.Ttl > 0,
+                     "Resend settings are missing.")
                 .ValidateOnStart();
             return services.Configure<AppSettings>(configuration);
         }
@@ -146,11 +159,30 @@ namespace KwikBilla.Infrastructure
                 .AddScoped<IMessageRouter, MessageRouter>()
                 .AddScoped<IWebhookInbox, WebhookInbox>()
                 .AddScoped<IEmailQueue, EmailQueue>()
+                .AddSingleton<IFileStorage, R2FileStorage>()
                 .AddScoped<ITemplateRenderer, ScribanTemplateRenderer>()
                 .AddHostedService<InboxMessageProcessor>()
                 .AddHostedService<EmailProcessor>()
                 .AddHostedService<SubaccountProcessor>()
                 .AddKeyedScoped<IInboxMessageHandler, WhatsAppMessageHandler>(WebhookSource.WhatsApp); ;
+        }
+
+        static IServiceCollection AddAmazonS3(this IServiceCollection services)
+        {
+            services.AddSingleton<IAmazonS3>(sp =>
+            {
+                var r2 = sp.GetRequiredService<IOptions<AppSettings>>().Value.R2;
+
+                return new AmazonS3Client(
+                    new BasicAWSCredentials(r2.AccessKey, r2.SecretKey),
+                    new AmazonS3Config
+                    {
+                        ServiceURL = $"https://{r2.AccountId}.r2.cloudflarestorage.com",
+                        AuthenticationRegion = "auto"
+                    });
+            });
+
+            return services;
         }
     }
 }
