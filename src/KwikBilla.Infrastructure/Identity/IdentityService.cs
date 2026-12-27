@@ -122,6 +122,15 @@ namespace KwikBilla.Infrastructure.Identity
             return await userManager.FindByEmailAsync(email) != null;  
         }
 
+        public async Task<string> GetUserName(string userName)
+        {
+            var user = await userManager.FindByNameAsync(userName);
+
+            return user != null ? 
+                string.Format("{0} {1}", user.FirstName, user.LastName) : 
+                string.Empty;
+        }
+
         private static void Check(IdentityResult result)
         {
             if (!result.Succeeded)

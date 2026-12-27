@@ -55,6 +55,9 @@ namespace KwikBilla.Infrastructure.Integrations.Paystack
             banks = data.Data?.Where(b => b.IsActive && !b.IsDeleted)
                 .OrderBy(b => b.Name).ToList() ?? [];
 
+            if (_settings.PrivateKey.StartsWith("sk_test_"))
+                banks.Insert(0, new PaystackBank { Name = "Test Bank", Code = "001", IsActive = true, Type = "nuban", Currency = "NGN" });
+
             if (banks.Count > 0)
                 _cache.Set("paystack:banks", banks, TimeSpan.FromHours(12));
 
@@ -158,7 +161,7 @@ namespace KwikBilla.Infrastructure.Integrations.Paystack
             string bankCode, 
             string accountNumber, 
             CancellationToken ct)
-        {
+         {
             using var request = new HttpRequestMessage(HttpMethod.Post, $"{_settings.BaseUrl}/subaccount");
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _settings.PrivateKey);
             request.Content = JsonContent.Create(new PaystackSubaccountRequest(

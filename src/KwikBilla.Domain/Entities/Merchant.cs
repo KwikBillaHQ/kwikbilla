@@ -1,6 +1,5 @@
 ﻿using KwikBilla.Domain.Common;
 using KwikBilla.Domain.Common.Enums;
-using KwikBilla.Domain.Common.Extensions;
 
 namespace KwikBilla.Domain.Entities
 {

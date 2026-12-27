@@ -15,7 +15,7 @@ namespace KwikBilla.Application.Messaging
         private readonly IWhatsAppClient _whatsApp = whatsApp;
         private readonly IEnumerable<IConversationHandler> _handlers = handlers;
 
-        public async Task HandleAsync(string from, string message, CancellationToken ct)
+        public async Task HandleAsync(string from, string message, string? name, CancellationToken ct)
         {
             switch (message.FromDescription<MainMenuItems>())
             {
@@ -23,7 +23,7 @@ namespace KwikBilla.Application.Messaging
                     await StartAsync(from, message, ConversationType.Invoice, ct);
                     break;
                 default:
-                    await _whatsApp.SendAsync(OutgoingRequestExtensions.GetMenuOptionPayload(from, null), 
+                    await _whatsApp.SendAsync(OutgoingRequestExtensions.GetMenuOptionPayload(from, name), 
                             ct);
                     break;
             }

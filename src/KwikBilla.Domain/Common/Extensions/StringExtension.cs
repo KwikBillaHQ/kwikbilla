@@ -20,5 +20,13 @@
             return string.Join(" ", words);
         }
 
+        public static string FirstWord(this string text)
+        {
+            if (string.IsNullOrWhiteSpace(text))
+                return text;
+
+            var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            return words[0];
+        }
     }
 }

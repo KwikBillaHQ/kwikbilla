@@ -149,6 +149,7 @@ namespace KwikBilla.Infrastructure
                 .AddScoped<ITemplateRenderer, ScribanTemplateRenderer>()
                 .AddHostedService<InboxMessageProcessor>()
                 .AddHostedService<EmailProcessor>()
+                .AddHostedService<SubaccountProcessor>()
                 .AddKeyedScoped<IInboxMessageHandler, WhatsAppMessageHandler>(WebhookSource.WhatsApp); ;
         }
     }

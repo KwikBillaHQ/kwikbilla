@@ -3,6 +3,7 @@ using KwikBilla.Application.Conversations;
 using KwikBilla.Application.Messaging;
 using KwikBilla.Application.Messaging.Incoming;
 using KwikBilla.Domain.Common.Enums;
+using KwikBilla.Domain.Common.Extensions;
 using KwikBilla.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Text.RegularExpressions;
@@ -11,6 +12,7 @@ namespace KwikBilla.Infrastructure.Integrations.WhatsApp
 {
     internal class MessageRouter(IAppDbContext db, 
         MainMenu mainMenu,
+        IIdentityService identityService,
         IEnumerable<IConversationHandler> handlers) : IMessageRouter
     {
         private readonly IAppDbContext _db = db;
@@ -86,7 +88,11 @@ namespace KwikBilla.Infrastructure.Integrations.WhatsApp
                 else if (!await _db.Merchants.AnyAsync(m => m.WhatsAppNumber == from, ct))
                     await StartAsync(ConversationType.Onboarding);
                 else
-                    await _mainMenu.HandleAsync(from, message, ct);
+                {
+                    var userName = await identityService.GetUserName(from);
+
+                    await _mainMenu.HandleAsync(from, message, userName.CapitalizeEachWord().FirstWord(), ct);
+                }
             }
         }
 
