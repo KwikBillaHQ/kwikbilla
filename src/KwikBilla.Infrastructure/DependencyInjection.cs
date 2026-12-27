@@ -142,6 +142,7 @@ namespace KwikBilla.Infrastructure
 
             return services
                 .AddScoped<IIdentityService, IdentityService>()
+                .AddScoped<IMerchantRegistration, IdentityService>()
                 .AddScoped<IMessageRouter, MessageRouter>()
                 .AddScoped<IWebhookInbox, WebhookInbox>()
                 .AddScoped<IEmailQueue, EmailQueue>()

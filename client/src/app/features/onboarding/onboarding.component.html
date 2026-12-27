@@ -1,48 +1,50 @@
 <main>
   <div class="brand"><img src="logo.png" alt="">KwikBilla</div>
 
-  @if (done()) {
+  @if (publicId()) {
     <h1>You’re all set</h1>
-    <p>Return to WhatsApp to continue.</p>
+    <p>Your merchant ID is <strong>{{ publicId() }}</strong>.</p>
+    <a class="btn" [attr.href]="config.whatsAppUrl()">Return to WhatsApp</a>
   } @else {
-    <h1>Set up your business</h1>
-
-    <form [formGroup]="form" (ngSubmit)="submit()">
-      <label>First name<input formControlName="firstName" autocomplete="given-name"></label>
-      <label>Last name<input formControlName="lastName" autocomplete="family-name"></label>
-      <label>Business name<input formControlName="businessName"></label>
-      <label>Email Address<input formControlName="email"></label>
-
-      <label>Bank
-        <select formControlName="bankCode" (change)="resolve()">
-          <option value="">Choose your bank</option>
-          @for (bank of banks(); track $index) {
-            <option [value]="bank.code">{{ bank.name }}</option>
-          }
-        </select>
-      </label>
-
-      <label>Account number
-        <input formControlName="accountNumber" inputmode="numeric" maxlength="10" (input)="resolve()">
-      </label>
-
-      @if (accountName()) {
-        <p class="name">Account name: <strong>{{ accountName() }}</strong></p>
+    @switch (step()) {
+      @case (null) {
+        <p>{{ error() || 'Loading…' }}</p>
       }
-
-      <label class="agree">
-        <input type="checkbox" formControlName="agreed">
-        <span>I agree to the <a href="/terms" target="_blank">terms</a> and
-          <a href="/privacy" target="_blank">privacy notice</a></span>
-      </label>
-
-      @if (error()) {
-        <p class="error" role="alert">{{ error() }}</p>
+      @case (Step.Complete) {
+        <h1>Check your email</h1>
+        <p>Enter the code we sent, then choose a 6-digit PIN.</p>
+        <form [formGroup]="verifyForm" (ngSubmit)="complete()">
+          <label>Email code<input formControlName="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label>
+          <label>PIN<input type="password" formControlName="pin" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+          <label>Confirm PIN<input type="password" formControlName="confirmPin" inputmode="numeric" maxlength="6" autocomplete="new-password"></label>
+          @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+          <button class="btn" [disabled]="verifyForm.invalid || busy()">{{ busy() ? 'Verifying…' : 'Finish setup' }}</button>
+          <button type="button" class="link" (click)="editDetails()">Edit details or resend code</button>
+        </form>
       }
-
-      <button class="btn" [disabled]="form.invalid || !accountName() || busy()">
-        {{ busy() ? 'Setting up…' : 'Finish setup' }}
-      </button>
-    </form>
+      @default {
+        <h1>Set up your business</h1>
+        <form [formGroup]="form" (ngSubmit)="submitDetails()">
+          <label>First name<input formControlName="firstName" autocomplete="given-name"></label>
+          <label>Last name<input formControlName="lastName" autocomplete="family-name"></label>
+          <label>Business name<input formControlName="businessName"></label>
+          <label>Email<input type="email" formControlName="email" autocomplete="email"></label>
+          <label>Bank
+            <select formControlName="bankCode" (change)="resolve()">
+              <option value="">Choose your bank</option>
+              @for (bank of banks(); track $index) { <option [value]="bank.code">{{ bank.name }}</option> }
+            </select>
+          </label>
+          <label>Account number<input formControlName="accountNumber" inputmode="numeric" maxlength="10" (input)="resolve()"></label>
+          @if (accountName()) { <p class="name">Account name: <strong>{{ accountName() }}</strong></p> }
+          <label class="agree">
+            <input type="checkbox" formControlName="agreed">
+            <span>I agree to the <a href="/terms" target="_blank">terms</a> and <a href="/privacy" target="_blank">privacy notice</a></span>
+          </label>
+          @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+          <button class="btn" [disabled]="form.invalid || !accountName() || busy()">{{ busy() ? 'Sending code…' : 'Continue' }}</button>
+        </form>
+      }
+    }
   }
 </main>

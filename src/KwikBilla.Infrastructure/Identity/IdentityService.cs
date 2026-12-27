@@ -1,4 +1,5 @@
 ﻿using KwikBilla.Application.Abstractions;
+using KwikBilla.Application.Common.Models;
 using KwikBilla.Domain.Common;
 using KwikBilla.Domain.Common.Enums;
 using KwikBilla.Domain.Common.Extensions;
@@ -10,37 +11,8 @@ using Microsoft.EntityFrameworkCore;
 namespace KwikBilla.Infrastructure.Identity
 {
     internal class IdentityService(KwikBillaDbContext db, 
-        UserManager<ApplicationUser> userManager) : IIdentityService
+        UserManager<ApplicationUser> userManager) : IIdentityService, IMerchantRegistration
     {
-        /// <summary>
-        /// This method registers new merchants
-        /// </summary>
-        /// <param name="phone"></param>
-        /// <param name="ct"></param>
-        /// <returns></returns>
-        public async Task<Guid> RegisterAsync(string phone, CancellationToken ct)
-        {
-            var existing = await db.Merchants
-                .FirstOrDefaultAsync(m => m.WhatsAppNumber == phone, ct);
-
-            if (existing is not null) return existing.Id;
-
-            await using var tx = await db.Database.BeginTransactionAsync(ct);
-
-            var user = ApplicationUser.Create(phone);
-
-            Check(await userManager.CreateAsync(user));
-            Check(await userManager.AddToRoleAsync(user, SystemRole.Merchant.GetDescription()));
-
-            var publicId = await GeneratePublicId(ct);
-            var merchant = Merchant.Create(user.Id, phone, publicId);
-            db.Merchants.Add(merchant);
-            await db.SaveChangesAsync(ct);
-            await tx.CommitAsync(ct);
-
-            return merchant.Id;
-        }
-
         /// <summary>
         /// This method registers non-merchant internal users
         /// </summary>
@@ -80,6 +52,71 @@ namespace KwikBilla.Infrastructure.Identity
             }
         }
 
+        /// <summary>
+        /// Registers merchants
+        /// </summary>
+        /// <param name="sessionId"></param>
+        /// <param name="pin"></param>
+        /// <param name="ct"></param>
+        /// <returns></returns>
+        /// <exception cref="ConflictException"></exception>
+        public async Task<RegisteredMerchant> RegisterAsync(Guid sessionId, string pin, CancellationToken ct)
+        {
+            var session = await db.OnboardingSessions
+            .FirstAsync(s => s.Id == sessionId, ct);
+
+            if (session.CompletedAt is not null)
+                throw new ConflictException("You're already set up");
+
+            var conversation = await db.Conversations
+                .FirstAsync(c => c.Id == session.ConversationId, ct);
+
+            var phone = conversation.PhoneNumber;
+
+            if (await userManager.FindByEmailAsync(session.Email!) is not null)
+                throw new ConflictException("That email is already in use");
+
+            await using var tx = await db.Database.BeginTransactionAsync(ct);
+
+            var user = ApplicationUser.Create(phone, session.Email!, session.FirstName!, session.LastName!);
+           
+            Check(await userManager.CreateAsync(user));
+            Check(await userManager.AddToRoleAsync(user, SystemRole.Merchant.GetDescription()));
+
+            string publicId;
+            do publicId = MerchantPublicId.New();
+            while (await db.Merchants.AnyAsync(m => m.PublicId == publicId, ct));
+
+            var merchant = Merchant.Create(user.Id, phone, publicId);
+            merchant.CompleteOnboarding(session.BusinessName!);
+            db.Merchants.Add(merchant);
+
+            db.PayoutAccounts.Add(PayoutAccount
+                .Create(merchant.Id, 
+                    session.AccountNumber!, 
+                    session.AccountName!, 
+                    session.BankCode!, 
+                    null));
+
+            db.MerchantSecurities.Add(MerchantSecurity
+                .Create(merchant.Id, new PasswordHasher<ApplicationUser>().HashPassword(user, pin)));
+
+            var tokens = await db.AccessTokens
+                .Where(t => t.ReferenceId == sessionId && 
+                    t.Type == AccessTokenType.Onboarding && 
+                    t.UsedAt == null)
+                .ToListAsync(ct);
+
+            tokens.ForEach(t => t.MarkUsed());
+
+            session.Complete();
+            conversation.End();
+
+            await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
+            return new(merchant.Id, publicId, phone);
+        }
+
         public async Task<bool> UserExistsAsync(string email)
         {
             return await userManager.FindByEmailAsync(email) != null;  
@@ -91,18 +128,6 @@ namespace KwikBilla.Infrastructure.Identity
             {
                 throw new DomainException(string.Join(", ", result.Errors.Select(e => e.Description)));
             }
-        }
-
-        async Task<string> GeneratePublicId(CancellationToken ct)
-        {
-            string publicId;
-            do
-            {
-                publicId = MerchantPublicId.New();
-            }
-            while (await db.Set<Merchant>().AnyAsync(m => m.PublicId == publicId, ct));
-
-            return publicId;
         }
     }
 }

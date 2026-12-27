@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { OnboardingRequest, OnboardingStep } from '../models/onboarding.models';
+import { OnboardingRequest, OnboardingSession, OnboardingStep } from '../models/onboarding.models';
 import { ApiResponse } from '../models/api-response';
 
 @Injectable({
@@ -14,13 +14,16 @@ export class OnboardingService {
     return { headers: { 'X-Access-Token': token } };
   }
 
-  submit(token: string, request: OnboardingRequest) {
-    return this.http.post<ApiResponse<unknown>>(this.url, request, this.options(token));
+  session(token: string) {
+    return this.http.get<ApiResponse<OnboardingSession>>(
+      `${this.url}/session`, this.options(token));
   }
 
-  step(token: string) {
-    return this.http.get<ApiResponse<{ step: OnboardingStep }>>(
-      `${this.url}/session`, this.options(token));
+  details(token: string, request: OnboardingRequest) {
+    return this.http.post<ApiResponse<{ step: OnboardingStep }>>(`${this.url}/details`, request, this.options(token));
+  }
+  complete(token: string, code: string, pin: string) {
+    return this.http.post<ApiResponse<{ publicId: string }>>(`${this.url}/complete`, { code, pin }, this.options(token));
   }
 
   constructor() { }

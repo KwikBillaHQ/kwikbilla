@@ -5,7 +5,7 @@ namespace KwikBilla.Domain.Entities
     public class PayoutAccount : BaseEntity
     {
         public Guid MerchantId { get; set; }
-        public string BankName { get; set; } = default!;
+        public string? BankName { get; set; } = default!;
         public string BankCode { get; set; } = default!;
         public string AccountNumber { get; set; } = default!;
         public string AccountName { get; set; } = default!;
@@ -18,9 +18,9 @@ namespace KwikBilla.Domain.Entities
         public static PayoutAccount Create(
             Guid merchantId, 
             string accountNumber, 
-            string accountName, 
-            string bankName,
-            string bankCode)
+            string accountName,
+            string bankCode,
+            string? bankName)
         {
             return new PayoutAccount
             {

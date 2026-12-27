@@ -74,7 +74,7 @@ namespace KwikBilla.Application.Conversations
                 false, 
                 ct);
 
-            session.MoveTo(OnboardingStep.Complete);
+            session.MoveTo(OnboardingStep.PendingVerification);
             await _db.SaveChangesAsync(ct);
 
             var request = new WhatsAppInteractiveRequest(phone)

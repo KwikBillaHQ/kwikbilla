@@ -23,6 +23,8 @@ namespace KwikBilla.Infrastructure.Persistence
         public DbSet<AccessToken> AccessTokens => Set<AccessToken>();
         public DbSet<EmailMessage> EmailMessages => Set<EmailMessage>();
         public DbSet<EmailAttachment> EmailAttachments => Set<EmailAttachment>();
+        public DbSet<EmailVerification> EmailVerifications => Set<EmailVerification>();
+        public DbSet<MerchantSecurity> MerchantSecurities => Set<MerchantSecurity>();
 
         public override Task<int> SaveChangesAsync(CancellationToken ct = default)
         {

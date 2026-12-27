@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using KwikBilla.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
 using System.Numerics;
 
 namespace KwikBilla.Infrastructure.Identity
@@ -10,14 +11,6 @@ namespace KwikBilla.Infrastructure.Identity
         public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
 
         private ApplicationUser() { }
-
-        public static ApplicationUser Create(string phone) => new()
-        {
-            Id = Guid.NewGuid(),
-            UserName = phone,
-            PhoneNumber = phone,
-            PhoneNumberConfirmed = true
-        };
 
         public static ApplicationUser Create(string email, 
             string phoneNumber, 
@@ -36,6 +29,20 @@ namespace KwikBilla.Infrastructure.Identity
                 EmailConfirmed = confirm
             };
         }
+
+        public static ApplicationUser Create(string phone,
+            string email,
+            string firstName,
+            string lastName) => new()
+            {
+                UserName = phone,
+                PhoneNumber = phone,
+                PhoneNumberConfirmed = true,
+                Email = email,
+                EmailConfirmed = true,
+                FirstName = firstName,
+                LastName = lastName
+            };
 
         public void ConfirmEmail()
         {

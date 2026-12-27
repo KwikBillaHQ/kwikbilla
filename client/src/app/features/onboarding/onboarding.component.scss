@@ -11,3 +11,4 @@ input, select { height: 44px; padding: 0 12px; border: 1px solid #7A918E;
 .error { margin: 0; color: #B42318; }
 .btn { justify-content: center; border: 0; font: 600 16px Figtree, sans-serif; }
 .btn:disabled { opacity: .5; }
+.link { background: none; border: 0; min-height: 44px; color: #0F766E; font: inherit; text-decoration: underline; cursor: pointer; }

@@ -14,7 +14,8 @@ namespace KwikBilla.Api.Endpoints.V1
         {
             var group = app.MapGroup("/webhooks/whatsapp")
                 .WithTags("WhatsApp")
-                .MapToApiVersion(1);
+                .MapToApiVersion(1)
+                .ExcludeFromDescription();
 
             group.MapGet("/", (
                 [FromQuery(Name = "hub.mode")] string? mode,
