@@ -251,6 +251,55 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                     b.ToTable("InboxMessages", "kwikbilla_v1");
                 });
 
+            modelBuilder.Entity("KwikBilla.Domain.Entities.Item", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("MerchantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("PublicId")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublicId")
+                        .IsUnique();
+
+                    b.HasIndex("MerchantId", "IsAvailable");
+
+                    b.ToTable("Items", "kwikbilla_v1");
+                });
+
             modelBuilder.Entity("KwikBilla.Domain.Entities.Merchant", b =>
                 {
                     b.Property<Guid>("Id")
@@ -779,6 +828,15 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                     b.HasOne("KwikBilla.Domain.Entities.Conversation", null)
                         .WithOne()
                         .HasForeignKey("KwikBilla.Domain.Entities.EmailVerification", "ConversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("KwikBilla.Domain.Entities.Item", b =>
+                {
+                    b.HasOne("KwikBilla.Domain.Entities.Merchant", null)
+                        .WithMany()
+                        .HasForeignKey("MerchantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
