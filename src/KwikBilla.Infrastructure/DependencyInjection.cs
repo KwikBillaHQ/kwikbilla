@@ -1,10 +1,12 @@
 ﻿using Amazon.Runtime;
 using Amazon.S3;
 using KwikBilla.Application.Abstractions;
+using KwikBilla.Application.Common.Models.Documents;
 using KwikBilla.Application.Settings;
 using KwikBilla.Domain.Common.Enums;
 using KwikBilla.Infrastructure.BackgroundJobs;
 using KwikBilla.Infrastructure.Identity;
+using KwikBilla.Infrastructure.Integrations.Documents;
 using KwikBilla.Infrastructure.Integrations.Paystack;
 using KwikBilla.Infrastructure.Integrations.Uploads;
 using KwikBilla.Infrastructure.Integrations.WhatsApp;
@@ -161,10 +163,12 @@ namespace KwikBilla.Infrastructure
                 .AddScoped<IEmailQueue, EmailQueue>()
                 .AddSingleton<IFileStorage, R2FileStorage>()
                 .AddScoped<ITemplateRenderer, ScribanTemplateRenderer>()
+                .AddScoped<IPdfGenerator<InvoicePdf>, InvoicePdfGenerator>()
                 .AddHostedService<InboxMessageProcessor>()
                 .AddHostedService<EmailProcessor>()
                 .AddHostedService<SubaccountProcessor>()
-                .AddKeyedScoped<IInboxMessageHandler, WhatsAppMessageHandler>(WebhookSource.WhatsApp); ;
+                .AddHostedService<InvoiceSender>()
+                .AddKeyedScoped<IInboxMessageHandler, WhatsAppMessageHandler>(WebhookSource.WhatsApp);
         }
 
         static IServiceCollection AddAmazonS3(this IServiceCollection services)

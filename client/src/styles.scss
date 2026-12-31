@@ -12,3 +12,22 @@ a:hover { color: #0F766E; }
 .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px;
   border-radius: 12px; background: #0F766E; color: #fff; font-weight: 600; }
 .btn:hover { color: #fff; background: #0B5F58; }
+
+.app-shell { min-height: 100vh; padding: 0 12px 24px;
+  background: linear-gradient(#0B2E2B 0 180px, #EEF5F3 180px); }
+.shell-bar { display: flex; justify-content: center; align-items: center; gap: 10px;
+  padding: 20px; color: #fff; font-weight: 800; font-size: 22px; }
+.shell-bar img { width: 40px; height: 40px; }
+.app-shell footer { text-align: center; font-size: 13px; color: #47625F; margin-top: 20px; }
+
+.app-shell.app-shell main { margin: 0 auto; padding: 28px 20px; background: #fff;
+  border-radius: 20px; border-top: 5px solid #EA580C; box-shadow: 0 16px 40px rgb(11 46 43 / .14); }
+.app-shell main h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -.01em; }
+
+.app-shell main :is(input:not([type=checkbox]), select, textarea) {
+  box-sizing: border-box; width: 100%; min-height: 48px; padding: 10px 14px;
+  border: 1px solid #C9D9D6; border-radius: 12px; background: #F8FBFA; font: inherit; }
+.app-shell main :is(input, select, textarea, button):focus-visible {
+  outline: 3px solid #7FD1C4; outline-offset: 1px; }
+.app-shell main :is(.btn, .primary) { width: 100%; justify-content: center; min-height: 52px;
+  border: 0; border-radius: 12px; background: #0F766E; color: #fff; font-weight: 600; }

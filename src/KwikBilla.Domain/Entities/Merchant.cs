@@ -9,6 +9,7 @@ namespace KwikBilla.Domain.Entities
         public string PublicId { get; set; } = default!;
         public string WhatsAppNumber { get; set; } = default!;
         public string? BusinessName { get; set; }
+        public string? LogoUrl { get; set; }
         public CountryCodes CountryCode { get; set; } = CountryCodes.NG;
         public DateTime? OnboardedAt { get; set; }
         public bool IsOnboarded => OnboardedAt is not null;
@@ -31,5 +32,7 @@ namespace KwikBilla.Domain.Entities
             BusinessName = businessName;
             OnboardedAt = DateTime.UtcNow;
         }
+
+        public void SetLogo(string url) => LogoUrl = url;
     }
 }

@@ -57,7 +57,7 @@ namespace KwikBilla.Application.Messaging
             var token = await tokens
                 .IssueAsync(AccessTokenType.Catalogue, 
                     merchantId, 
-                    TimeSpan.FromHours(2), 
+                    TimeSpan.FromHours(1), 
                     false, 
                     ct);
 

@@ -13,7 +13,6 @@ namespace KwikBilla.Application.Conversations
     {
         private readonly Dictionary<OnboardingStep, Func<Guid, string, string, CancellationToken, Task>> _handlers;
         private readonly IAppDbContext _db;
-        private readonly ICryptoService _cryptoService;
         private readonly IWhatsAppClient _whatsApp;
         private readonly ITokenService _tokenService;
         private readonly string _clientBaseUrl;
@@ -28,7 +27,6 @@ namespace KwikBilla.Application.Conversations
         {
             _handlers = GetSteps();
             _db = db;
-            _cryptoService = cryptoService;
             _whatsApp = whatsApp;
             _tokenService = tokenService;
             _clientBaseUrl = options.Value.Admin.ClientBaseUrl;

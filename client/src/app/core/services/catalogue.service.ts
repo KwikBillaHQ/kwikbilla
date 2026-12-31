@@ -30,4 +30,11 @@ export class CatalogueService {
     body.append('file', file);
     return this.http.post<ApiResponse<string>>(`${this.url}/${id}/image`, body, this.options(token));
   }
+
+  uploadLogo(token: string, file: File) {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<ApiResponse<string>>(
+      '/api/v1/catalogue/logo', body, this.options(token));
+  }
 }

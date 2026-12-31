@@ -1,0 +1,44 @@
+<main>
+  @if (outcome()) {
+    <h1>{{ outcome() }}</h1>
+    <p>You can return to WhatsApp.</p>
+  } @else {
+    @if (order(); as o) {
+      <span class="badge">{{ o.status }}</span>
+      <h1>Order {{ o.publicId }}</h1>
+
+      <div class="customer">
+        <strong>{{ o.customerName }}</strong>
+        @if (o.note) { <div>{{ o.note }}</div> }
+      </div>
+
+      @for (item of o.items; track $index) {
+        <div class="row">
+          <span><b>{{ item.quantity }}×</b> {{ item.name }}</span>
+          <span>{{ item.quantity * item.unitPrice | currency: o.currency : 'symbol-narrow' }}</span>
+        </div>
+      }
+
+      @if (o.status === 'Pending') {
+        <label>Delivery fee (optional)
+          <input #fee type="number" min="0" inputmode="decimal" (input)="0">
+        </label>
+        <div class="row total">
+          <span>Total</span>
+          <span>{{ o.total + (+fee.value || 0) | currency: o.currency : 'symbol-narrow' }}</span>
+        </div>
+        <button class="primary" [disabled]="busy()" (click)="accept(fee.value)">Accept order</button>
+        <button class="reject" [disabled]="busy()" (click)="reject()">Reject order</button>
+      } @else {
+        <div class="row total">
+          <span>Total</span>
+          <span>{{ o.total | currency: o.currency : 'symbol-narrow' }}</span>
+        </div>
+      }
+    } @else if (!error()) {
+      <p>Loading…</p>
+    }
+  }
+
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+</main>

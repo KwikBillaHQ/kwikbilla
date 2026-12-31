@@ -19,6 +19,9 @@ namespace KwikBilla.Application.Abstractions
         DbSet<EmailVerification> EmailVerifications { get; }
         DbSet<MerchantSecurity> MerchantSecurities { get; }
         DbSet<Item> Items { get; }
+        DbSet<Order> Orders { get; }
+        DbSet<OrderItem> OrderItems { get; }
+        DbSet<Invoice> Invoices { get; }
 
         Task<int> SaveChangesAsync(CancellationToken ct = default);
     }

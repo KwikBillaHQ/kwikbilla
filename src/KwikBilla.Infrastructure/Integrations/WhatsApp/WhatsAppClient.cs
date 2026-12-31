@@ -1,6 +1,7 @@
 ﻿using KwikBilla.Application.Abstractions;
 using KwikBilla.Application.Common.Models;
 using KwikBilla.Application.Settings;
+using KwikBilla.Domain.Common;
 using KwikBilla.Domain.Common.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -73,6 +74,35 @@ namespace KwikBilla.Infrastructure.Integrations.WhatsApp
 
             var contentType = response.Content.Headers.ContentType?.MediaType ?? bytes.DetectContentType();
             return new MediaFile(bytes, contentType);
+        }
+
+        public async Task<string> UploadFileAsync(byte[] file, string fileName, CancellationToken ct = default)
+        {
+            var fileData = new ByteArrayContent(file);
+            fileData.Headers.ContentType = new MediaTypeHeaderValue(file.DetectContentType());
+
+            using var request = new HttpRequestMessage(HttpMethod.Post,
+                $"{_settings.CloudApiUrl}/{_settings.PhoneNumberId}/media")
+            {
+                Content = new MultipartFormDataContent
+                {
+                    { new StringContent("whatsapp"), "messaging_product" },
+                    { fileData, "file", fileName }
+                }
+            };
+
+            request.Headers.Authorization = new("Bearer", _settings.AccessToken);
+
+            using var response = await _http.SendAsync(request, ct);
+            var body = await response.Content.ReadAsStringAsync(ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogError($"Media upload failed: {body}");
+                throw new ExternalServiceException($"Media upload failed.");
+            }
+
+            using var json = JsonDocument.Parse(body);
+            return json.RootElement.GetProperty("id").GetString()!;
         }
 
         #region Private Methods

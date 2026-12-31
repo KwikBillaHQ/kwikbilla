@@ -7,6 +7,8 @@ import { Page } from '../../core/models/api-response';
 import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
+import { BusinessService } from '../../core/services/business.service';
+import { BusinessProfile } from '../../core/models/business.model';
 
 @Component({
   selector: 'app-catalogue',
@@ -16,10 +18,13 @@ import { DecimalPipe } from '@angular/common';
 })
 export class CatalogueComponent {
   private service = inject(CatalogueService);
+  private businessService = inject(BusinessService);
   private fb = inject(FormBuilder).nonNullable;
   private token = new URLSearchParams(inject(ActivatedRoute).snapshot.fragment ?? '').get('token') ?? '';
 
   data = signal<Page<Item> | null>(null);
+  logoUrl = signal<string | null>(null);
+  businessName = signal('');
   editingId = signal<string | null>(null);
   file = signal<File | null>(null);
   busy = signal(false);
@@ -32,13 +37,28 @@ export class CatalogueComponent {
     isAvailable: [true],
   });
 
-  constructor() { this.load(1); }
+  constructor() { 
+    this.load(1); 
+    this.loadProfile();
+  }
 
   load(page: number) {
     this.service.list(this.token, page).subscribe({
       next: r => this.data.set(r),
       error: e => this.fail(e),
     });
+  }
+
+  loadProfile(){
+    this.businessService.profile(this.token).subscribe({
+      next: ({ data }) => {
+        if(data){
+          this.logoUrl.set(data.logoUrl);
+          this.businessName.set(data.name);
+        }
+      },
+      error: e => this.fail(e)
+    })
   }
 
   pick(input: HTMLInputElement) {
@@ -96,6 +116,15 @@ export class CatalogueComponent {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  changeLogo(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    if (!file) return;
+    this.service.uploadLogo(this.token, file).subscribe({
+      next: r => this.loadProfile(),
+      error: e => this.fail(e),
+    });
   }
 
   private fail(e: HttpErrorResponse) {

@@ -1,7 +1,9 @@
 ﻿using Asp.Versioning;
 using KwikBilla.Api.Middlewares;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.OpenApi.Models;
 using System.Reflection;
+using System.Threading.RateLimiting;
 
 namespace KwikBilla.Api.Extensions
 {
@@ -11,7 +13,8 @@ namespace KwikBilla.Api.Extensions
             => services
                 .AddSwaggerDocs()
                 .AddExceptionHandler()
-                .AddVersioning();
+                .AddVersioning()
+                .AddRateLimit();
         static IServiceCollection AddSwaggerDocs(this IServiceCollection services)
         {
             services.AddEndpointsApiExplorer();
@@ -90,6 +93,35 @@ namespace KwikBilla.Api.Extensions
                 Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.RequestPath |
                 Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.ResponseStatusCode |
                 Microsoft.AspNetCore.HttpLogging.HttpLoggingFields.Duration);
+
+            return services;
+        }
+
+        static IServiceCollection AddRateLimit(this  IServiceCollection services)
+        {
+            services.Configure<ForwardedHeadersOptions>(o =>
+            {
+                o.ForwardedHeaders = ForwardedHeaders.XForwardedFor
+                                   | ForwardedHeaders.XForwardedProto;
+                o.KnownNetworks.Add(new IPNetwork(System.Net.IPAddress.Parse("172.30.0.1"), 32));
+            });
+
+            services.AddRateLimiter(o =>
+            {
+                o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+                void PerIp(string name, int permits) =>
+                    o.AddPolicy(name, http => RateLimitPartition.GetFixedWindowLimiter(
+                        http.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = permits,
+                            Window = TimeSpan.FromMinutes(1)
+                        }));
+
+                PerIp("store-read", 100);
+                PerIp("store-write", 20);
+            });
 
             return services;
         }

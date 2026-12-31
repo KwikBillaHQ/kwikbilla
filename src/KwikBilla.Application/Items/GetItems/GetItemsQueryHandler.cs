@@ -17,7 +17,7 @@ namespace KwikBilla.Application.Items.GetItems
                 .OrderBy(i => i.Name).ThenBy(i => i.Id)
                 .Skip((page - 1) * size)
                 .Take(size + 1)
-                .Select(i => new ItemDto(i.Id, i.Name, i.Description, i.Price, i.ImageUrl, i.IsAvailable))
+                .Select(i => new ItemDto(i.Id, i.Name, i.PublicId, i.Description, i.Price, i.ImageUrl, i.IsAvailable))
                 .ToListAsync(ct);
 
             return new PagedResult<ItemDto>([.. items.Take(size)], page, items.Count > size);

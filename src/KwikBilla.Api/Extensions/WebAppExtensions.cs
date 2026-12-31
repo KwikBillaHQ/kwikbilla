@@ -1,6 +1,5 @@
 ﻿using Asp.Versioning;
-using KwikBilla.Api.Endpoints.V1;
-using KwikBilla.Api.Endpoints.V2;
+using KwikBilla.Api.Endpoints;
 using KwikBilla.Application.Abstractions;
 using KwikBilla.Application.Settings;
 using KwikBilla.Infrastructure;
@@ -16,7 +15,11 @@ namespace KwikBilla.Api.Extensions
     {
         public static WebApplication AddMiddlewares(this WebApplication app)
         {
-            
+            app.UseForwardedHeaders();
+            app.UseStaticFiles();
+            app.UseRouting();
+            app.UseRateLimiter();
+
             app.GetRouteBuilder()
                 .MapV1Endpoints()
                 .MapV2Endpoints();
@@ -26,6 +29,7 @@ namespace KwikBilla.Api.Extensions
             app.UseHttpsRedirection();
             app.RunMigrations();
             app.RunSeeders().Wait();
+            app.MapFallbackToFile("index.html");
             return app;
         }
 
@@ -47,7 +51,11 @@ namespace KwikBilla.Api.Extensions
                 .MapConfigV1()
                 .MapPayoutV1()
                 .MapCatalogueV1()
-                .MapOnboardingV1();
+                .MapOnboardingV1()
+                .MapStoreV1()
+                .MapBusinessV1()
+                .MapOrderReviewV1()
+                .MapPaystackWebhookV1();
 
             return api;
         }

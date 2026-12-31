@@ -1,5 +1,8 @@
 <main>
-  <div class="brand"><img src="logo.png" alt="">KwikBilla</div>
+  <header>
+      @if (logoUrl()) { <img [src]="logoUrl()" alt=""> }
+      <h1>{{ businessName() }}</h1>
+  </header>
   <h1>My items</h1>
   <form [formGroup]="form" (ngSubmit)="save(photo)">
     <label>Name<input formControlName="name"></label>
