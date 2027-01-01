@@ -33,6 +33,7 @@ export class CatalogueComponent {
   busy = signal(false);
   error = signal('');
   qrReady = signal(false);
+  copied = signal(false);
 
   form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
@@ -163,6 +164,16 @@ export class CatalogueComponent {
 
   downloadQr() {
     this.qr?.download({ name: 'store-qr', extension: 'png' });
+  }
+
+  async copyLink() {
+    try {
+      await navigator.clipboard.writeText(this.storeLink());
+      this.copied.set(true);
+      setTimeout(() => this.copied.set(false), 2000);
+    } catch {
+      this.error.set(`Could not copy. Your link is ${this.storeLink()}`);
+    }
   }
 
   private fail(e: HttpErrorResponse) {

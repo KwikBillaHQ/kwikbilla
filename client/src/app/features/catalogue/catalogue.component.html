@@ -2,6 +2,7 @@
   <div class="qr-block" [hidden]="!qrReady()">
     <div #qr></div>
     <button type="button" (click)="downloadQr()">Download QR code</button>
+    <button type="button" (click)="copyLink()">{{ copied() ? 'Copied ✓' : 'Copy store link' }}</button>
   </div>
   
   <h1>My items</h1>

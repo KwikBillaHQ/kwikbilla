@@ -27,7 +27,7 @@ namespace KwikBilla.Application.Messaging
                 case MainMenuItems.CreateInvoice:
                     await StartAsync(from, message, ConversationType.Invoice, ct);
                     break;
-                case MainMenuItems.MyStore:
+                case MainMenuItems.ManageStore:
                     await MyStore(from, ct);
                     break;
                 default:
@@ -82,16 +82,16 @@ namespace KwikBilla.Application.Messaging
                     ct);
 
             var message = $"""
-                *{merchant.BusinessName}* — your store 🏪
+                *{merchant.BusinessName}* 🏪
 
-                Check your orders, update your items and share your store link.
+                Check your orders, update your items, and get your store link and QR code to share with customers.
 
-                This link is private and expires in 2 hours, so please don't forward it.
+                🔒 The button below is just for you. Please don't forward it. It expires in 2 hours.
                 """;
 
             await whatsApp.SendAsync(new WhatsAppInteractiveRequest(from)
                 .WithInteraction(message)
-                .WithCTA($"{_clientBaseUrl}/my-store#token={token}", "Open Store"), ct);
+                .WithCTA($"{_clientBaseUrl}/my-store#token={token}", "Manage Store"), ct);
         }
     }
 }
