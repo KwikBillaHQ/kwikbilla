@@ -1,4 +1,4 @@
-export type OrderTab = 'Paid' | 'Accepted' | 'Fulfilled' | 'AwaitingConfirmation';
+export type OrderTab = 'Paid' | 'Accepted' | 'Fulfilled' | 'Pending';
 
 export interface StoreOrder {
   id: string;

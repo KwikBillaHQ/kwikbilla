@@ -24,7 +24,7 @@ export class MyStoreComponent {
   private router = inject(Router);
   
   readonly tabs: { status: OrderTab; label: string }[] = [
-    { status: 'AwaitingConfirmation', label: 'Awaiting Review' },
+    { status: 'Pending', label: 'Pending Review' },
     { status: 'Paid', label: 'To fulfil' },
     { status: 'Accepted', label: 'Awaiting payment' },
     { status: 'Fulfilled', label: 'Done' },

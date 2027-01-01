@@ -41,7 +41,7 @@
               {{ busyId() === o.id ? 'Saving…' : 'Mark as fulfilled' }}
             </button>
           }
-          @if (tab() === 'AwaitingConfirmation') {
+          @if (tab() === 'Pending') {
             <button type="button" class="primary" (click)="review(o)">Review order</button>
           }
         </article>

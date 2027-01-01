@@ -13,9 +13,9 @@ namespace KwikBilla.Application.Orders.ReviewOrder
         public async Task<ApiResponse<string>> Handle(ReviewOrderCommand request, CancellationToken ct)
         {
             var exists = await db.Orders
-                .AnyAsync(o => o.Id == request.MerchantId && 
+                .AnyAsync(o => o.Id == request.OrderId && 
                     o.MerchantId == request.MerchantId && 
-                    o.Status == OrderStatus.AwaitingConfirmation, ct);
+                    o.Status == OrderStatus.Pending, ct);
 
             if (!exists) throw new NotFoundException("Order not found or already handled");
 

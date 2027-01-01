@@ -21,7 +21,7 @@ namespace KwikBilla.Infrastructure.BackgroundJobs.Helpers
             var paymentUrl = await paymentLinks.GetOrCreateAsync(invoice, ct);
             var doc = await documents.BuildAsync(invoice, verifyUrl: null, ct);
             var accessCode = new Uri(paymentUrl).Segments[^1].TrimEnd('/');
-            var fileName = $"{invoice.PublicId}_paid.pdf";
+            var fileName = $"{invoice.PublicId}.pdf";
             var mediaId = await whatsApp.UploadFileAsync(doc.Pdf, fileName, ct);
             return await whatsApp.SendAsync(
                    new WhatsAppTemplateRequest(invoice.CustomerPhone, WhatsAppTemplates.PaymentRequest)

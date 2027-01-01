@@ -23,7 +23,7 @@ namespace KwikBilla.Api.Endpoints
                 [FromServices] IHandler<GetOrdersByStatusQuery, PagedResult<OrderDto>> handler,
                 CancellationToken ct,
                 int page = 1,
-                OrderStatus status = OrderStatus.AwaitingConfirmation) =>
+                OrderStatus status = OrderStatus.Pending) =>
                     TypedResults.Ok(await handler
                         .Handle(new(http.MerchantId(), page, status), ct)));
 

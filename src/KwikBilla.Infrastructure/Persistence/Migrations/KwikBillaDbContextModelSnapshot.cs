@@ -598,7 +598,7 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
-                    b.Property<decimal?>("PaystackFee")
+                    b.Property<decimal?>("ProviderFee")
                         .HasColumnType("numeric");
 
                     b.Property<string>("PublicId")

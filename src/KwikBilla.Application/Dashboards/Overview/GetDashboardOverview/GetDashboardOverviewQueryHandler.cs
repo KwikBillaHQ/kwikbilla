@@ -38,7 +38,7 @@ namespace KwikBilla.Application.Dashboards.Overview.GetDashboardOverview
 
             var settlements = await db.Orders.AsNoTracking()
                 .Where(o => paid.Any(i => i.OrderId == o.Id))
-                .Select(o => new { o.PaystackFee, o.MerchantShare })
+                .Select(o => new { o.ProviderFee, o.MerchantShare })
                 .ToListAsync(ct);
 
             var statusRows = await invoices
@@ -50,7 +50,7 @@ namespace KwikBilla.Application.Dashboards.Overview.GetDashboardOverview
                 payments.Count,
                 await unpaid.SumAsync(i => i.Amount, ct),
                 await unpaid.CountAsync(ct),
-                settlements.Sum(o => o.PaystackFee ?? 0),
+                settlements.Sum(o => o.ProviderFee ?? 0),
                 settlements.Sum(o => o.MerchantShare ?? 0),
                 [.. statusRows
                     .GroupBy(r => r.Status)
