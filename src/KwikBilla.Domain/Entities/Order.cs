@@ -14,7 +14,7 @@ namespace KwikBilla.Domain.Entities
         public OrderStatus Status { get; private set; }
         public decimal DeliveryFee { get; private set; }
         public DateTime? FulfilledAt { get; private set; }
-        public decimal? ProviderFee { get; private set; }
+        public decimal? PaystackFee { get; private set; }
         public decimal? MerchantShare { get; private set; }
         public List<OrderItem> Items { get; private set; } = [];
         public decimal Total => Items.Sum(i => i.UnitPrice * i.Quantity) + DeliveryFee;
@@ -77,7 +77,7 @@ namespace KwikBilla.Domain.Entities
 
         public void SetSettlement(long feeKobo, long shareKobo)
         {
-            ProviderFee = feeKobo / 100m;
+            PaystackFee = feeKobo / 100m;
             MerchantShare = shareKobo / 100m;
         }
     }

@@ -18,7 +18,7 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                 nullable: true);
 
             migrationBuilder.AddColumn<decimal>(
-                name: "ProviderFee",
+                name: "PaystackFee",
                 schema: "kwikbilla_v1",
                 table: "Orders",
                 type: "numeric",
@@ -34,7 +34,7 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                 table: "Orders");
 
             migrationBuilder.DropColumn(
-                name: "ProviderFee",
+                name: "PaystackFee",
                 schema: "kwikbilla_v1",
                 table: "Orders");
         }

@@ -57,6 +57,7 @@ namespace KwikBilla.Api.Extensions
                 .MapOrderReviewV1()
                 .MapReceiptV1()
                 .MapMyStoreV1()
+                .MapDashboardV1()
                 .MapPaystackWebhookV1();
 
             return api;
