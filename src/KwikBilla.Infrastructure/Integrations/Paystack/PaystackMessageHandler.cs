@@ -87,6 +87,9 @@ namespace KwikBilla.Infrastructure.Integrations.Paystack
             invoice.MarkPaid();
             var order = await db.Orders.FirstAsync(o => o.Id == invoice.OrderId, ct);
             order.MarkPaid();
+            if (data.Fees is long fee && data.FeesSplit is not null)
+                order.SetSettlement(fee, data.FeesSplit.Subaccount);
+
             await db.SaveChangesAsync(ct);
         }
 

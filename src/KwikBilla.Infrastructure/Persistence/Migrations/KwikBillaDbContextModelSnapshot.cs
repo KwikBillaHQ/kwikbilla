@@ -591,9 +591,15 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("MerchantId")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal?>("MerchantShare")
+                        .HasColumnType("numeric");
+
                     b.Property<string>("Note")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<decimal?>("ProviderFee")
+                        .HasColumnType("numeric");
 
                     b.Property<string>("PublicId")
                         .IsRequired()
