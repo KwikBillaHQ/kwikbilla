@@ -5,6 +5,7 @@ using KwikBilla.Application.Common.Models.Documents;
 using KwikBilla.Application.Settings;
 using KwikBilla.Domain.Common.Enums;
 using KwikBilla.Infrastructure.BackgroundJobs;
+using KwikBilla.Infrastructure.BackgroundJobs.Helpers;
 using KwikBilla.Infrastructure.Identity;
 using KwikBilla.Infrastructure.Integrations.Documents;
 using KwikBilla.Infrastructure.Integrations.Paystack;
@@ -164,10 +165,15 @@ namespace KwikBilla.Infrastructure
                 .AddSingleton<IFileStorage, R2FileStorage>()
                 .AddScoped<ITemplateRenderer, ScribanTemplateRenderer>()
                 .AddScoped<IPdfGenerator<InvoicePdf>, InvoicePdfGenerator>()
+                .AddScoped<InvoiceSender>()
+                .AddScoped<PaymentLinkService>()
+                .AddScoped<InvoiceDocumentBuilder>()
+                .AddHttpClient()
                 .AddHostedService<InboxMessageProcessor>()
                 .AddHostedService<EmailProcessor>()
                 .AddHostedService<SubaccountProcessor>()
-                .AddHostedService<InvoiceSender>()
+                .AddHostedService<InvoiceDeliveryProcessor>()
+                .AddKeyedScoped<IInboxMessageHandler, PaystackMessageHandler>(WebhookSource.Paystack)
                 .AddKeyedScoped<IInboxMessageHandler, WhatsAppMessageHandler>(WebhookSource.WhatsApp);
         }
 

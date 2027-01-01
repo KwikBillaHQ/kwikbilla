@@ -13,6 +13,7 @@ namespace KwikBilla.Domain.Entities
         public string? Note { get; private set; }
         public OrderStatus Status { get; private set; }
         public decimal DeliveryFee { get; private set; }
+        public DateTime? FulfilledAt { get; private set; }
         public List<OrderItem> Items { get; private set; } = [];
         public decimal Total => Items.Sum(i => i.UnitPrice * i.Quantity) + DeliveryFee;
 
@@ -47,6 +48,11 @@ namespace KwikBilla.Domain.Entities
             Status = OrderStatus.Pending;
         }
 
+        public void MarkPaid()
+        {
+            Status = OrderStatus.Paid;
+        }
+
         public void Reject()
         {
             EnsurePending();
@@ -57,6 +63,14 @@ namespace KwikBilla.Domain.Entities
         {
             if (Status != OrderStatus.Pending)
                 throw new ConflictException("This order has already been handled");
+        }
+
+        public void Fulfil()
+        {
+            if (Status != OrderStatus.Paid)
+                throw new ConflictException("Only paid orders can be fulfilled");
+            Status = OrderStatus.Fulfilled;
+            FulfilledAt = DateTime.UtcNow;
         }
     }
 }

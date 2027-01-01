@@ -17,6 +17,13 @@ namespace KwikBilla.Domain.Entities
         public DateTime? SentAt { get; private set; }
         public int SendAttempts { get; private set; }
         public DateTime? NextSendAt { get; private set; }
+        public DateTime? ReceiptSentAt { get; private set; }
+        public DateTime? NextReceiptSentAt { get; private set; }
+        public int ReceiptSentAttempts { get; private set; }
+        public DateTime? PaidAt { get; private set; }
+        public DateTime? MerchantNotifiedAt { get; private set; }
+        public int MerchantNotifyAttempts { get; private set; }
+        public DateTime? NextMerchantNotifyAt { get; private set; }
 
         private Invoice() { }
 
@@ -30,6 +37,12 @@ namespace KwikBilla.Domain.Entities
                 Amount = amount
             };
 
+        public void MarkPaid()
+        {
+            Status = InvoiceStatus.Paid;
+            PaidAt = DateTime.UtcNow;
+        }
+
         public void SetPaymentUrl(string url) => PaymentUrl = url;
 
         public void MarkSent() => SentAt = DateTime.UtcNow;
@@ -38,6 +51,22 @@ namespace KwikBilla.Domain.Entities
         {
             SendAttempts++;
             NextSendAt = DateTime.UtcNow.AddMinutes(2 * SendAttempts);
+        }
+
+        public void MarkReceiptSent() => ReceiptSentAt = DateTime.UtcNow;
+
+        public void RecordReceiptSendFailure()
+        {
+            ReceiptSentAttempts++;
+            NextReceiptSentAt = DateTime.UtcNow.AddMinutes(2 * ReceiptSentAttempts);
+        }
+
+        public void MarkMerchantNotified() => MerchantNotifiedAt = DateTime.UtcNow;
+
+        public void RecordMerchantNotifyFailure()
+        {
+            MerchantNotifyAttempts++;
+            NextMerchantNotifyAt = DateTime.UtcNow.AddMinutes(MerchantNotifyAttempts * 2);
         }
     }
 }

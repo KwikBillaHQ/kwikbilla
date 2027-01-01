@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { CatalogueService } from '../../core/services/catalogue.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -8,7 +8,7 @@ import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DecimalPipe } from '@angular/common';
 import { BusinessService } from '../../core/services/business.service';
-import { BusinessProfile } from '../../core/models/business.model';
+import QRCodeStyling from 'qr-code-styling';
 
 @Component({
   selector: 'app-catalogue',
@@ -21,14 +21,18 @@ export class CatalogueComponent {
   private businessService = inject(BusinessService);
   private fb = inject(FormBuilder).nonNullable;
   private token = new URLSearchParams(inject(ActivatedRoute).snapshot.fragment ?? '').get('token') ?? '';
+  private qrHost = viewChild<ElementRef<HTMLDivElement>>('qr');
+  private qr?: QRCodeStyling;
 
   data = signal<Page<Item> | null>(null);
   logoUrl = signal<string | null>(null);
   businessName = signal('');
+  storeLink = signal('');
   editingId = signal<string | null>(null);
   file = signal<File | null>(null);
   busy = signal(false);
   error = signal('');
+  qrReady = signal(false);
 
   form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(100)]],
@@ -40,6 +44,33 @@ export class CatalogueComponent {
   constructor() { 
     this.load(1); 
     this.loadProfile();
+    
+    effect((onCleanup) => {
+      const host = this.qrHost()?.nativeElement;
+      const link = this.storeLink();
+      const logo = this.logoUrl() || 'logo.png';
+      if (!host || !link) return;
+
+      let stale = false;
+      onCleanup(() => (stale = true));
+
+      const draw = (image: string) => {
+        if (stale) return;
+        this.qrReady.set(false);
+        host.replaceChildren();
+        this.renderQr(link, image);
+
+        this.qr!.getRawData('png').then(() => {
+          if (!stale) this.qrReady.set(true);
+        });
+      };
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => draw(this.toBadge(img));
+      img.onerror = () => draw('');
+      img.src = logo;
+    });
   }
 
   load(page: number) {
@@ -55,6 +86,7 @@ export class CatalogueComponent {
         if(data){
           this.logoUrl.set(data.logoUrl);
           this.businessName.set(data.name);
+          this.storeLink.set(data.storeLink);
         }
       },
       error: e => this.fail(e)
@@ -118,18 +150,49 @@ export class CatalogueComponent {
     }
   }
 
-  changeLogo(input: HTMLInputElement) {
-    const file = input.files?.[0];
-    if (!file) return;
-    this.service.uploadLogo(this.token, file).subscribe({
-      next: r => this.loadProfile(),
-      error: e => this.fail(e),
+  renderQr(storeUrl: string, logoUrl: string) {
+    this.qr = new QRCodeStyling({
+      width: 260, height: 260, data: storeUrl, image: logoUrl, margin: 8,
+      qrOptions: { errorCorrectionLevel: 'H' },   // survives the logo
+      dotsOptions: { type: 'rounded', color: '#0B2E2B' },
+      cornersSquareOptions: { type: 'extra-rounded', color: '#0F766E' },
+      imageOptions: { crossOrigin: 'anonymous', imageSize: 0.3, margin: 4 },
     });
+    this.qr.append(this.qrHost()!.nativeElement);
+  }
+
+  downloadQr() {
+    this.qr?.download({ name: 'store-qr', extension: 'png' });
   }
 
   private fail(e: HttpErrorResponse) {
     this.error.set(e.status === 401
       ? 'This link has expired. Open “My items” on WhatsApp again.'
       : e.error?.message ?? 'Something went wrong. Try again.');
+  }
+
+  private toBadge(img: HTMLImageElement): string {
+    const size = 400, border = 24, inner = size - border * 2;
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const ctx = canvas.getContext('2d')!;
+
+    // white rounded square, which forms the border
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, size, size, 80);
+    ctx.fill();
+
+    // round the logo's corners too
+    ctx.beginPath();
+    ctx.roundRect(border, border, inner, inner, 60);
+    ctx.clip();
+
+    // fit the whole logo, centred
+    const scale = Math.min(inner / img.width, inner / img.height);
+    const w = img.width * scale, h = img.height * scale;
+    ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+
+    return canvas.toDataURL('image/png');
   }
 }

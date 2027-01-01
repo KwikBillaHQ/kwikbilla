@@ -22,6 +22,10 @@ namespace KwikBilla.Infrastructure.Persistence.Configurations
                 .OnDelete(DeleteBehavior.Restrict);
             builder.HasIndex(x => x.NextSendAt)
                 .HasFilter("\"SentAt\" IS NULL AND \"SendAttempts\" < 5");
+            builder.HasIndex(x => x.NextReceiptSentAt)
+               .HasFilter("\"ReceiptSentAt\" IS NULL AND \"ReceiptSentAttempts\" < 5");
+            builder.HasIndex(x => x.NextMerchantNotifyAt)
+               .HasFilter("\"MerchantNotifiedAt\" IS NULL AND \"MerchantNotifyAttempts\" < 5");
         }
     }
 }

@@ -4,11 +4,9 @@ namespace KwikBilla.Domain.Common.Enums
 {
     public enum MainMenuItems
     {
+        [Description("MY_STORE")]
+        MyStore = 1,
         [Description("CREATE_INVOICE")]
-        CreateInvoice = 1,
-        [Description("MANAGE_ITEMS")]
-        ManageItems = 2,
-        [Description("MY_ITEMS")]
-        MyItems
+        CreateInvoice
     }
 }

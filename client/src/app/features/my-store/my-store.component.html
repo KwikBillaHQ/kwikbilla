@@ -1,0 +1,61 @@
+<main>
+  <header class="store">
+    @if (profile(); as p) {
+        @if (p.logoUrl) { <img [src]="p.logoUrl" alt=""> }
+        <h1>{{ p.name }}</h1>
+    }
+  </header>
+  <label class="logo-upload">
+    {{ profile()?.logoUrl ? 'Change logo' : 'Upload logo' }}
+    <input #logo type="file" accept="image/jpeg,image/png,image/webp" (change)="changeLogo(logo)">
+  </label>
+  <nav class="sections">
+    <button type="button" [class.on]="section() === 'orders'" (click)="section.set('orders')">Orders</button>
+    <button type="button" [class.on]="section() === 'items'" (click)="section.set('items')">Items & share</button>
+  </nav>
+
+  @if (section() === 'orders') {
+    <nav class="tabs">
+      @for (t of tabs; track t.status) {
+        <button type="button" [class.on]="tab() === t.status" (click)="load(t.status)">{{ t.label }}</button>
+      }
+    </nav>
+    @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+
+    @if (page(); as result) {
+      @for (o of result.items; track o.id) {
+        <article>
+          <div class="row">
+            <strong>{{ o.publicId }}</strong>
+            <strong>NGN {{ o.total | number: '1.2-2' }}</strong>
+          </div>
+          <div>{{ o.customerName }} ·
+            <a [href]="'https://wa.me/' + o.customerPhone">Chat</a></div>
+          <small>{{ o.createdAt | date: 'd MMM, h:mm a' }}</small>
+          <ul>
+            @for (i of o.items; track $index) { <li>{{ i.quantity }} × {{ i.name }}</li> }
+          </ul>
+          @if (o.note) { <p class="note">{{ o.note }}</p> }
+          @if (tab() === 'Paid') {
+            <button type="button" class="primary" [disabled]="!!busyId()" (click)="fulfil(o)">
+              {{ busyId() === o.id ? 'Saving…' : 'Mark as fulfilled' }}
+            </button>
+          }
+          @if (tab() === 'AwaitingConfirmation') {
+            <button type="button" class="primary" (click)="review(o)">Review order</button>
+          }
+        </article>
+      } @empty {
+        <p class="empty">Nothing here yet.</p>
+      }
+      <nav>
+        @if (result.page > 1) { <button type="button" (click)="load(tab(), result.page - 1)">Previous</button> }
+        @if (result.hasNext) { <button type="button" (click)="load(tab(), result.page + 1)">Next</button> }
+      </nav>
+    } @else if (!error()) {
+      <p>Loading…</p>
+    }
+  } @else {
+    <app-catalogue />
+  }
+</main>

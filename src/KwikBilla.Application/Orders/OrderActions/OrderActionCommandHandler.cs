@@ -54,8 +54,29 @@ namespace KwikBilla.Application.Orders.OrderActions
                 TimeSpan.FromMinutes(30), 
                 false, ct);
 
+            var currency = await db.Merchants.Where(m => m.Id == order.MerchantId)
+                .Select(m => m.Settings!.Currency).FirstAsync(ct);
+
+            var lines = string.Join("\n", order.Items.Take(8)
+                .Select(i => $"• {i.Quantity} × {i.Name}"));
+
+            if (order.Items.Count > 8)
+                lines += $"\n• and {order.Items.Count - 8} more";
+
+            var note = order.Note is { Length: > 200 } n ? n[..200] + "…" : order.Note ?? "None";
+
+            var summary = $"""
+                *Order {order.PublicId}*
+                {order.CustomerName} (+{order.CustomerPhone})
+
+                {lines}
+
+                Items total: {currency} {order.Total:N2}
+                Note: {note}
+                """;
+
             await whatsApp.SendAsync(new WhatsAppInteractiveRequest(merchantPhone)
-                .WithInteraction($"Review order {order.PublicId}.")
+                .WithInteraction(summary)
                 .WithCTA($"{_clientBaseUrl}/review-order#token={token}", "Review order"), ct);
         }
 

@@ -276,11 +276,26 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("MerchantId")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("MerchantNotifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("MerchantNotifyAttempts")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("NextMerchantNotifyAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("NextReceiptSentAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTime?>("NextSendAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("OrderId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("PaymentUrl")
                         .HasMaxLength(500)
@@ -290,6 +305,12 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(12)
                         .HasColumnType("character varying(12)");
+
+                    b.Property<DateTime?>("ReceiptSentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ReceiptSentAttempts")
+                        .HasColumnType("integer");
 
                     b.Property<int>("SendAttempts")
                         .HasColumnType("integer");
@@ -308,6 +329,12 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("MerchantId");
+
+                    b.HasIndex("NextMerchantNotifyAt")
+                        .HasFilter("\"MerchantNotifiedAt\" IS NULL AND \"MerchantNotifyAttempts\" < 5");
+
+                    b.HasIndex("NextReceiptSentAt")
+                        .HasFilter("\"ReceiptSentAt\" IS NULL AND \"ReceiptSentAttempts\" < 5");
 
                     b.HasIndex("NextSendAt")
                         .HasFilter("\"SentAt\" IS NULL AND \"SendAttempts\" < 5");
@@ -557,6 +584,9 @@ namespace KwikBilla.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("DeliveryFee")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTime?>("FulfilledAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("MerchantId")
                         .HasColumnType("uuid");

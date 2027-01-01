@@ -7,6 +7,7 @@
         Rejected, 
         Cancelled, 
         Paid, 
-        AwaitingConfirmation 
+        AwaitingConfirmation,
+        Fulfilled
     }
 }

@@ -27,11 +27,12 @@ namespace KwikBilla.Application.Messaging
                 case MainMenuItems.CreateInvoice:
                     await StartAsync(from, message, ConversationType.Invoice, ct);
                     break;
-                case MainMenuItems.ManageItems:
-                    await ManageItems(from, ct);
+                case MainMenuItems.MyStore:
+                    await MyStore(from, ct);
                     break;
                 default:
-                    await whatsApp.SendAsync(OutgoingRequestExtensions.GetMenuOptionPayload(from, name), 
+                    await whatsApp.SendAsync(OutgoingRequestExtensions
+                        .GetMenuOptionPayload(from, name), 
                             ct);
                     break;
             }
@@ -57,13 +58,40 @@ namespace KwikBilla.Application.Messaging
             var token = await tokens
                 .IssueAsync(AccessTokenType.Catalogue, 
                     merchantId, 
-                    TimeSpan.FromHours(1), 
+                    TimeSpan.FromHours(2), 
                     false, 
                     ct);
 
             await whatsApp.SendAsync(new WhatsAppInteractiveRequest(from)
                 .WithInteraction("Add or update what you sell.")
                 .WithCTA($"{_clientBaseUrl}/catalogue#token={token}", "Open my items"), ct);
+        }
+
+        async Task MyStore(string from, CancellationToken ct)
+        {
+            var merchant = await db.Merchants
+                .Where(m => m.WhatsAppNumber == from)
+                .Select(m => new { m.Id, m.BusinessName })
+                .FirstAsync(ct);
+
+            var token = await tokens
+                .IssueAsync(AccessTokenType.Store,
+                    merchant.Id,
+                    TimeSpan.FromHours(2),
+                    false,
+                    ct);
+
+            var message = $"""
+                *{merchant.BusinessName}* — your store 🏪
+
+                Check your orders, update your items and share your store link.
+
+                This link is private and expires in 2 hours, so please don't forward it.
+                """;
+
+            await whatsApp.SendAsync(new WhatsAppInteractiveRequest(from)
+                .WithInteraction(message)
+                .WithCTA($"{_clientBaseUrl}/my-store#token={token}", "Open Store"), ct);
         }
     }
 }

@@ -23,7 +23,8 @@ namespace KwikBilla.Application.Messaging.Outgoing.WhatsApp
                 Body = new InteractiveBodyRequest
                 {
                     Text = bodyText
-                }
+                },
+                Footer = new() { Text = "Powered by KwikBilla" }
             };
 
             return this;
@@ -145,6 +146,37 @@ namespace KwikBilla.Application.Messaging.Outgoing.WhatsApp
                 Caption = caption
             };
 
+            return this;
+        }
+
+        /// <summary>
+        /// Inserts a document header to the message
+        /// </summary>
+        /// <param name="mediaId"></param>
+        /// <param name="fileName"></param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
+        public WhatsAppInteractiveRequest WithDocumentHeader(string mediaId, string fileName)
+        {
+            if (Interactive == null)
+                throw new InvalidOperationException("Call WithInteraction first");
+
+            Interactive.Header = new() { Type = "document", Document = new(mediaId, fileName) };
+            return this;
+        }
+
+        /// <summary>
+        /// Inserts a text header to the message
+        /// </summary>
+        /// <param name="text"></param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
+        public WhatsAppInteractiveRequest WithTextHeader(string text)
+        {
+            if (Interactive == null)
+                throw new InvalidOperationException("Call WithInteraction first");
+
+            Interactive.Header = new() { Type = "text", Text = text };
             return this;
         }
     }

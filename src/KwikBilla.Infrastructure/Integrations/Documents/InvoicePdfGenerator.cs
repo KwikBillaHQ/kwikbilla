@@ -9,11 +9,11 @@ namespace KwikBilla.Infrastructure.Integrations.Documents
 {
     internal class InvoicePdfGenerator : IPdfGenerator<InvoicePdf>
     {
-        private const string Ink = "#0B2E2B", 
-            Muted = "#47625F", 
-            Mist = "#E8F1EF", 
-            Line = "#DCE7E5", 
-            Orange = "#EA580C", 
+        private const string Ink = "#0B2E2B",
+            Muted = "#47625F",
+            Mist = "#E8F1EF",
+            Line = "#DCE7E5",
+            Orange = "#EA580C",
             White = "#FFFFFF";
 
         static InvoicePdfGenerator() => QuestPDF.Settings.License = LicenseType.Community;
@@ -49,11 +49,11 @@ namespace KwikBilla.Infrastructure.Integrations.Documents
                         });
                         h.Item().Column(a =>
                         {
-                            a.Item().Text("Amount due").FontColor(White);
+                            a.Item().Text(data.Paid ? "Amount paid" : "Amount due").FontColor(White);
                             a.Item().Text($"{data.Currency} {Num(data.Total)}")
                                 .FontSize(30).Bold().FontColor(White);
-                            a.Item().PaddingTop(6).AlignLeft().Background(Orange).CornerRadius(10)
-                                .PaddingHorizontal(12).PaddingVertical(3).Text("Unpaid").Bold();
+                            a.Item().PaddingTop(6).AlignLeft().Background(data.Paid ? Mist : Orange).CornerRadius(10)
+                                .PaddingHorizontal(12).PaddingVertical(3).Text(data.Paid ? "Paid" : "Unpaid").Bold();
                         });
                     });
 
@@ -113,8 +113,20 @@ namespace KwikBilla.Infrastructure.Integrations.Documents
                         if (data.DeliveryFee > 0) Sum("Delivery", data.DeliveryFee);
                         Sum("Total", data.Total, bold: true);
 
-                        b.Item().Background(Mist).CornerRadius(8).Padding(12).AlignCenter()
-                            .Text("Pay securely with the Pay now button on WhatsApp");
+                        if (!data.Paid)
+                            b.Item()
+                                .Background(Mist)
+                                .CornerRadius(8)
+                                .Padding(12)
+                                .AlignCenter()
+                                .Text("Pay securely with the Pay now button on WhatsApp");
+
+                        if (data.Qr is not null)
+                            b.Item().AlignCenter().Column(q =>
+                            {
+                                q.Item().Width(90).Image(data.Qr);
+                                q.Item().AlignCenter().Text("Scan to verify").FontSize(9).FontColor(Muted);
+                            });
                     });
                 });
 

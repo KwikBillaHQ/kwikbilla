@@ -16,3 +16,11 @@ export interface CheckoutRequest {
 }
 
 export interface CheckoutResult { orderId: string; confirmUrl: string; }
+
+export interface Receipt {
+  invoiceId: string;
+  businessName: string;
+  currency: string;
+  amount: number;
+  paidAt: Date
+}

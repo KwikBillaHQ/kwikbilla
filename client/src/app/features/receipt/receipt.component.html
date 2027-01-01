@@ -1,0 +1,14 @@
+<main>
+    @if (receipt(); as r) {
+        <div class="tick">✓</div>
+        <h1>Payment verified</h1>
+        <p class="amount">{{ r.amount | currency: r.currency : 'symbol-narrow' }}</p>
+        <p>Paid to <strong>{{ r.businessName }}</strong></p>
+        <p>{{ r.invoiceId }} · {{ r.paidAt | date: 'd MMM y, h:mm a' }}</p>
+        } @else if (missing()) {
+        <h1>Receipt not verified</h1>
+        <p>We couldn’t confirm a payment for this code.</p>
+        } @else {
+        <p>Checking…</p>
+    }
+</main>

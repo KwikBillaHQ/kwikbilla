@@ -30,7 +30,19 @@ export const routes: Routes = [
         title: 'Review order', 
         loadComponent: () =>
             import('./features/review-order/review-order.component').then(m => m.ReviewOrderComponent) 
-      }
+      },
+      { 
+        path: 'r/:invoiceId', 
+        title: 'Receipt', 
+        loadComponent: () =>
+          import('./features/receipt/receipt.component').then(m => m.ReceiptComponent) 
+      },
+      { 
+        path: 'my-store', 
+        title: 'My store', 
+        loadComponent: () =>
+          import('./features/my-store/my-store.component').then(m => m.MyStoreComponent) 
+      },
     ],
   },
   { 

@@ -14,7 +14,7 @@ namespace KwikBilla.Api.Endpoints
         {
             var group = app.MapGroup("/business").WithTags("Business")
                 .MapToApiVersion(1)
-                .RequireAccessToken(AccessTokenType.Catalogue);
+                .RequireAccessToken(AccessTokenType.Catalogue, AccessTokenType.Store);
 
             group.MapGet("/profile", async(HttpContext http,
                 [FromServices] IHandler<GetBusinessProfileQuery, ApiResponse<BusinessProfileDto>> handler,

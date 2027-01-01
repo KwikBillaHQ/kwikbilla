@@ -7,6 +7,7 @@
         Invoice = 3,
         PayoutUpdate = 4,
         Catalogue = 5,
-        OrderReview = 6
+        OrderReview = 6,
+        Store = 7
     }
 }

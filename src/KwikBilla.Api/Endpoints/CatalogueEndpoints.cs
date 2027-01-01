@@ -19,7 +19,7 @@ namespace KwikBilla.Api.Endpoints
         {
             var group = app.MapGroup("/catalogue").WithTags("Catalogue")
                 .MapToApiVersion(1)
-                .RequireAccessToken(AccessTokenType.Catalogue);
+                .RequireAccessToken(AccessTokenType.Catalogue, AccessTokenType.Store);
 
             group.MapPost("/items", async (CreateItemCommand command, HttpContext http,
                 [FromServices] IHandler<CreateItemCommand, ApiResponse<Guid>> handler,

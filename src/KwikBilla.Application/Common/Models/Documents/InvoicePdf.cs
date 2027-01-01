@@ -10,5 +10,7 @@ namespace KwikBilla.Application.Common.Models.Documents
         List<ReviewLine> Lines, 
         decimal DeliveryFee,
         decimal Total, 
-        byte[]? Logo = null);
+        byte[]? Logo = null, 
+        bool Paid = false, 
+        byte[]? Qr = null);
 }
